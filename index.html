@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini IPFS - Decentralized File Storage</title>
+  <style>
+    body {
+      font-family: Inter, system-ui, Arial;
+      margin: 0;
+      padding: 0;
+      background: #f7f7fb;
+      color: #111;
+    }
+    .container {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 18px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      color: #5e2ca5;
+    }
+    .card {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      margin-top: 20px;
+    }
+    input[type="file"] {
+      padding: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    button {
+      background-color: #6c5ce7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #5a4dcf;
+    }
+    .muted {
+      color: #666;
+      font-size: 13px;
+    }
+    .node {
+      display: inline-block;
+      padding: 6px 10px;
+      background: #eceaff;
+      border-radius: 6px;
+      margin: 4px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    #chunks-modal {
+      display: none;
+      position: fixed;
+      right: 20px;
+      top: 20px;
+      width: 360px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      padding: 12px;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Mini IPFS — Decentralized File Storage</h1>
+      <div class="muted">Simulated Nodes: 3</div>
+    </header>
+
+    <!-- Upload Section -->
+    <div class="card">
+      <h3>Upload File</h3>
+      <form id="uploadForm">
+        <input type="file" id="fileInput" required />
+        <button type="submit">Upload</button>
+      </form>
+      <div class="muted" style="margin-top:8px">
+        Files will be split into chunks and stored across simulated nodes.
+      </div>
+    </div>
+
+    <!-- Nodes Section -->
+    <div class="card">
+      <h3>Nodes</h3>
+      <div id="nodeList">
+        <div class="node">node1</div>
+        <div class="node">node2</div>
+        <div class="node">node3</div>
+      </div>
+      <div style="margin-top:8px">
+        <input id="newNode" placeholder="new node name" />
+        <button type="button" onclick="addNode()">Add Node</button>
+      </div>
+    </div>
+
+    <!-- Files Section -->
+    <div class="card">
+      <h3>Files</h3>
+      <table id="fileTable">
+        <thead>
+          <tr>
+            <th>Filename</th>
+            <th>Size</th>
+            <th>Hash</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="fileBody">
+          <tr><td colspan="4" class="muted">No files uploaded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Chunks Modal -->
+  <div id="chunks-modal">
+    <h4>File Chunks</h4>
+    <div id="chunks-body"></div>
+    <div style="margin-top:8px">
+      <button onclick="closeChunks()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Simulated data (no backend)
+    const files = [];
+    const nodes = ["node1", "node2", "node3"];
+
+    document.getElementById("uploadForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) return;
+      const hash = Math.random().toString(36).substring(2, 12);
+      files.push({ filename: file.name, size: file.size, hash });
+      renderFiles();
+      alert("File uploaded (simulated)");
+    });
+
+    function renderFiles() {
+      const body = document.getElementById("fileBody");
+      body.innerHTML = "";
+      files.forEach((f) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${f.filename}</td>
+          <td>${(f.size / 1024).toFixed(2)} KB</td>
+          <td>${f.hash}</td>
+          <td class="actions">
+            <button onclick="downloadFile('${f.hash}')">Download</button>
+            <button onclick="showChunks('${f.hash}')">Chunks</button>
+            <button onclick="deleteFile('${f.hash}')" style="background:#ff6b6b">Delete</button>
+          </td>
+        `;
+        body.appendChild(row);
+      });
+    }
+
+    function addNode() {
+      const name = document.getElementById("newNode").value.trim();
+      if (!name) return;
+      nodes.push(name);
+      const div = document.createElement("div");
+      div.className = "node";
+      div.textContent = name;
+      document.getElementById("nodeList").appendChild(div);
+      document.getElementById("newNode").value = "";
+    }
+
+    function showChunks(hash) {
+      const modal = document.getElementById("chunks-modal");
+      const body = document.getElementById("chunks-body");
+      body.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const div = document.createElement("div");
+        div.textContent = `Chunk ${i} - stored on ${nodes[i % nodes.length]}`;
+        body.appendChild(div);
+      }
+      modal.style.display = "block";
+    }
+
+    function closeChunks() {
+      document.getElementById("chunks-modal").style.display = "none";
+    }
+
+    function downloadFile(hash) {
+      alert(`Downloading file with hash: ${hash} (simulated)`);
+    }
+
+    function deleteFile(hash) {
+      const index = files.findIndex((f) => f.hash === hash);
+      if (index !== -1) files.splice(index, 1);
+      renderFiles();
+    }
+  </script>
+</body>
+</html>
